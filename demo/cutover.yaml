@@ -1,0 +1,15 @@
+# Full demo: database, files, and configuration.
+# Start the two databases with `docker compose up -d` inside demo/ first.
+
+source:
+  postgres: "postgres://postgres:postgres@localhost:55432/app"
+  files: ["./source/uploads"]
+  env: ["./source/.env"]
+
+target:
+  postgres: "postgres://postgres:postgres@localhost:55433/app"
+  files: ["./target/uploads"]
+  env: ["./target/.env"]
+
+options:
+  timeout: "5m"

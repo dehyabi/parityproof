@@ -1,0 +1,12 @@
+# The two databases used by CI after the workflow seeds them.
+# Kept separate from cutover.yaml so the demo ports stay untouched.
+
+source:
+  postgres: "postgres://postgres:postgres@localhost:5432/app_source"
+  files: ["./source/uploads"]
+  env: ["./source/.env"]
+
+target:
+  postgres: "postgres://postgres:postgres@localhost:5432/app_target"
+  files: ["./target/uploads"]
+  env: ["./target/.env"]

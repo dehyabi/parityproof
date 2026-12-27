@@ -1,0 +1,12 @@
+# A database compared with itself: the report must be clean and the exit
+# code must be 0. This is the guard against false positives.
+
+source:
+  postgres: "postgres://postgres:postgres@localhost:5432/app_source"
+
+target:
+  postgres: "postgres://postgres:postgres@localhost:5432/app_source"
+
+checks:
+  schema: true
+  data: true

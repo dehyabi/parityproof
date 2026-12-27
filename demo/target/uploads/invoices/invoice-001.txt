@@ -1,0 +1,4 @@
+Invoice 001
+Customer: a@example.com
+Total: 150000
+Status: paid

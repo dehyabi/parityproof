@@ -1,0 +1,4 @@
+Invoice 002
+Customer: b@example.com
+Total: 89000
+Status: pending

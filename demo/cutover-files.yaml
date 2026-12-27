@@ -1,0 +1,10 @@
+# Files and configuration only — no database needed.
+# Run from the repository root: parityproof verify --manifest demo/cutover-files.yaml
+
+source:
+  files: ["./source/uploads"]
+  env: ["./source/.env"]
+
+target:
+  files: ["./target/uploads"]
+  env: ["./target/.env"]

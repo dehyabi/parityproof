@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build -trimpath -o /tmp/parityproof ./cmd/parityproof
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Seed two databases that differ on purpose
+        env:
+          PGPASSWORD: postgres
+        run: |
+          createdb -h localhost -U postgres app_source
+          createdb -h localhost -U postgres app_target
+          psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d app_source -f demo/seed/source.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d app_target -f demo/seed/target.sql
+
+      - name: The demo manifest must report differences
+        run: |
+          set +e
+          go run ./cmd/parityproof verify --manifest demo/ci.yaml --format json > report.json
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit code 1, got $code"
+            cat report.json
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          import sys
+
+          report = json.load(open("report.json"))
+          findings = report["summary"]["findings"]
+          if findings < 10:
+              print(f"expected at least 10 findings, got {findings}")
+              sys.exit(1)
+          print(f"findings: {findings}")
+          PY
+
+      - name: A database compared with itself must be clean
+        run: go run ./cmd/parityproof verify --manifest demo/self.yaml
